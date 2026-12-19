@@ -148,3 +148,40 @@ bool isAlphaKey(const char *key)
 
     return true;
 }
+
+// ----------------------------------------------------------
+// Function: fileExists
+// Purpose: Check whether a file exists and can be opened for reading.
+// ----------------------------------------------------------
+bool fileExists(const char *filename)
+{
+    ifstream file(filename);
+    return file.good();
+}
+
+// ----------------------------------------------------------
+// Function: cleanPath
+// Purpose: Trim spaces and remove surrounding quotes, which appear
+//          when a path is pasted or dragged into the terminal.
+// ----------------------------------------------------------
+string cleanPath(const string &path)
+{
+    size_t start = path.find_first_not_of(" \t\r\n");
+
+    if (start == string::npos)
+    {
+        return "";
+    }
+
+    size_t end = path.find_last_not_of(" \t\r\n");
+    string result = path.substr(start, end - start + 1);
+
+    if (result.size() >= 2 &&
+        ((result.front() == '"' && result.back() == '"') ||
+         (result.front() == '\'' && result.back() == '\'')))
+    {
+        result = result.substr(1, result.size() - 2);
+    }
+
+    return result;
+}
