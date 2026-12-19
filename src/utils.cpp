@@ -38,9 +38,21 @@ void askMode(int &mode)
 // ----------------------------------------------------------
 void displayMenu()
 {
-    cout << "\n====================================" << endl;
-    cout << "   CRYPTOGRAPHY & CIPHER TOOLKIT" << endl;
-    cout << "====================================" << endl;
+    // ANSI colour codes
+    const string CYAN    = "\033[1;96m"; // Bold Bright Cyan
+    const string GOLD    = "\033[1;93m"; // Bold Bright Yellow/Gold
+    const string GREEN   = "\033[1;92m"; // Bold Bright Green
+    const string RESET   = "\033[0m";    // Reset to default
+
+    cout << '\n';
+    cout << CYAN << "===========================================\n";
+    cout << CYAN << "=                                         =\n";
+    cout << CYAN << "=    " << GOLD  << "CIPHERFORGE - CRYPTOGRAPHY TOOLKIT" << CYAN << "   =\n";
+    cout << CYAN << "=    " << GREEN << "Secure Encryption/Decryption CLI"  << CYAN << "     =\n";
+    cout << CYAN << "=                                         =\n";
+    cout << CYAN << "===========================================\n" << RESET << '\n';
+
+    // DISPLAYING OPTIONS
     cout << "1. Caesar Cipher" << endl;
     cout << "2. Vigenere Cipher" << endl;
     cout << "3. Playfair Cipher" << endl;
@@ -81,6 +93,27 @@ void loadTextFile(const char *filename, char *buffer)
 }
 
 // ----------------------------------------------------------
+// Function: getMessage
+// Purpose: Ask for a message, unless one was already loaded from a file.
+// ----------------------------------------------------------
+void getMessage(char *message, bool fromFile)
+{
+    if (fromFile)
+    {
+        cout << "Using loaded message: " << message << endl;
+        return;
+    }
+
+    cout << "Enter message: ";
+    cin.getline(message, MAXLEN);
+
+    if (message[0] == '\0')
+    {
+        loadTextFile("message.txt", message);
+    }
+}
+
+// ----------------------------------------------------------
 // Function: saveTextFile
 // Purpose: Write a string to a file.
 // ----------------------------------------------------------
@@ -96,6 +129,34 @@ void saveTextFile(const char *filename, const char *text)
 
     output << text;
     output.close();
+}
+
+// ----------------------------------------------------------
+// Function: askSave
+// Purpose: Ask the user whether to save a result, and where.
+// ----------------------------------------------------------
+void askSave(const char *text, const char *defaultFile)
+{
+    char saveChoice;
+    char savePath[100];
+
+    cout << "Do you want to save the result? (y/n): ";
+    cin >> saveChoice;
+    cin.ignore(1000, '\n');
+
+    if (saveChoice == 'y' || saveChoice == 'Y')
+    {
+        cout << "Enter path to save to (press Enter for " << defaultFile << "): ";
+        cin.getline(savePath, 100);
+
+        if (savePath[0] == '\0')
+        {
+            strcpy(savePath, defaultFile);
+        }
+
+        saveTextFile(savePath, text);
+        cout << "Saved to " << savePath << endl;
+    }
 }
 
 // ----------------------------------------------------------
@@ -147,41 +208,4 @@ bool isAlphaKey(const char *key)
     }
 
     return true;
-}
-
-// ----------------------------------------------------------
-// Function: fileExists
-// Purpose: Check whether a file exists and can be opened for reading.
-// ----------------------------------------------------------
-bool fileExists(const char *filename)
-{
-    ifstream file(filename);
-    return file.good();
-}
-
-// ----------------------------------------------------------
-// Function: cleanPath
-// Purpose: Trim spaces and remove surrounding quotes, which appear
-//          when a path is pasted or dragged into the terminal.
-// ----------------------------------------------------------
-string cleanPath(const string &path)
-{
-    size_t start = path.find_first_not_of(" \t\r\n");
-
-    if (start == string::npos)
-    {
-        return "";
-    }
-
-    size_t end = path.find_last_not_of(" \t\r\n");
-    string result = path.substr(start, end - start + 1);
-
-    if (result.size() >= 2 &&
-        ((result.front() == '"' && result.back() == '"') ||
-         (result.front() == '\'' && result.back() == '\'')))
-    {
-        result = result.substr(1, result.size() - 2);
-    }
-
-    return result;
 }
