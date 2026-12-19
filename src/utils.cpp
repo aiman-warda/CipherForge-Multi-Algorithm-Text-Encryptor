@@ -160,6 +160,29 @@ void askSave(const char *text, const char *defaultFile)
 }
 
 // ----------------------------------------------------------
+// Function: okToWrite
+// Purpose: If the file already exists, ask before replacing it.
+// ----------------------------------------------------------
+bool okToWrite(const char *path)
+{
+    ifstream test(path);
+
+    if (!test)
+    {
+        return true;   // file does not exist yet
+    }
+
+    test.close();
+
+    char answer = 'n';
+    cout << path << " already exists. Replace it? (y/n): ";
+    cin >> answer;
+    cin.ignore(1000, '\n');
+
+    return (answer == 'y' || answer == 'Y');
+}
+
+// ----------------------------------------------------------
 // Function: appendToLog
 // Purpose: Append an operation to the cipher_log.txt file.
 // ----------------------------------------------------------
