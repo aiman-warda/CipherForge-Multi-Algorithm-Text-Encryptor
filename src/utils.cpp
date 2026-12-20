@@ -8,9 +8,6 @@
 #include <ctime>
 using namespace std;
 
-const int MAXLEN = 2100;
-const int GRID_SIZE = 5;
-
 // ----------------------------------------------------------
 // Function: readInt
 // Purpose: Read a whole number safely; ask again if the user types something else.
