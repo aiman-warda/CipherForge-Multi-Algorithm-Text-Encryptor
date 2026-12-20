@@ -8,6 +8,33 @@
 #include <ctime>
 using namespace std;
 
+const int MAXLEN = 2100;
+const int GRID_SIZE = 5;
+
+// ----------------------------------------------------------
+// Function: readInt
+// Purpose: Read a whole number safely; ask again if the user types something else.
+// ----------------------------------------------------------
+int readInt()
+{
+    int value;
+
+    while (!(cin >> value))
+    {
+        if (cin.eof())
+        {
+            exit(0);   // input ended (Ctrl+D / Ctrl+Z), so stop instead of looping forever
+        }
+
+        cin.clear();
+        cin.ignore(1000, '\n');
+        cout << "Please enter a whole number: ";
+    }
+
+    cin.ignore(1000, '\n');
+    return value;
+}
+
 // ----------------------------------------------------------
 // Function: askMode
 // Purpose: Ask the user to choose between encryption and decryption.
@@ -88,6 +115,13 @@ void loadTextFile(const char *filename, char *buffer)
         buffer[index++] = ch;
     }
 
+    if (index >= MAXLEN - 1 && input.peek() != EOF)
+    {
+        cout << "Warning: " << filename << " is longer than " << (MAXLEN - 1)
+             << " characters. Only the first " << (MAXLEN - 1)
+             << " characters were loaded." << endl;
+    }
+
     buffer[index] = '\0';
     input.close();
 }
@@ -106,6 +140,13 @@ void getMessage(char *message, bool fromFile)
 
     cout << "Enter message: ";
     cin.getline(message, MAXLEN);
+
+    if (cin.fail())
+    {
+        cin.clear();
+        cin.ignore(100000, '\n');
+        cout << "Message too long. Only the first " << (MAXLEN - 1) << " characters are used." << endl;
+    }
 
     if (message[0] == '\0')
     {
@@ -129,34 +170,8 @@ void saveTextFile(const char *filename, const char *text)
 
     output << text;
     output.close();
-}
 
-// ----------------------------------------------------------
-// Function: askSave
-// Purpose: Ask the user whether to save a result, and where.
-// ----------------------------------------------------------
-void askSave(const char *text, const char *defaultFile)
-{
-    char saveChoice;
-    char savePath[100];
-
-    cout << "Do you want to save the result? (y/n): ";
-    cin >> saveChoice;
-    cin.ignore(1000, '\n');
-
-    if (saveChoice == 'y' || saveChoice == 'Y')
-    {
-        cout << "Enter path to save to (press Enter for " << defaultFile << "): ";
-        cin.getline(savePath, 100);
-
-        if (savePath[0] == '\0')
-        {
-            strcpy(savePath, defaultFile);
-        }
-
-        saveTextFile(savePath, text);
-        cout << "Saved to " << savePath << endl;
-    }
+    cout << "Saved to: " << filename << endl;
 }
 
 // ----------------------------------------------------------
@@ -180,6 +195,40 @@ bool okToWrite(const char *path)
     cin.ignore(1000, '\n');
 
     return (answer == 'y' || answer == 'Y');
+}
+
+// ----------------------------------------------------------
+// Function: askSave
+// Purpose: Ask the user whether to save a result, and where.
+// ----------------------------------------------------------
+void askSave(const char *text, const char *defaultFile)
+{
+    char saveChoice = 'n';
+    char savePath[100];
+
+    cout << "Do you want to save the result? (y/n): ";
+    cin >> saveChoice;
+    cin.ignore(1000, '\n');
+
+    if (saveChoice == 'y' || saveChoice == 'Y')
+    {
+        cout << "Enter path to save to (press Enter for " << defaultFile << "): ";
+        cin.getline(savePath, 100);
+
+        if (savePath[0] == '\0')
+        {
+            strcpy(savePath, defaultFile);
+        }
+
+        if (okToWrite(savePath))
+        {
+            saveTextFile(savePath, text);
+        }
+        else
+        {
+            cout << "Save cancelled." << endl;
+        }
+    }
 }
 
 // ----------------------------------------------------------
