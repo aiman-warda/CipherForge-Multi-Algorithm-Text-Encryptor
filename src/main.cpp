@@ -11,6 +11,7 @@
 #include "xor_cipher.h"
 #include "caesar_crack.h"
 using namespace std;
+
 // ----------------------------------------------------------
 // Function: main
 // Purpose: Run the menu-driven cryptography toolkit.
@@ -18,13 +19,12 @@ using namespace std;
 int main()
 {
     char message[MAXLEN];
-    char output[MAXLEN];
+    char output[MAXLEN * 2 + 2];   // Playfair can make the text longer
     char key[MAXLEN];
-    char temp[MAXLEN];
     char keyword[MAXLEN];
     char grid[GRID_SIZE][GRID_SIZE];
-    char hexOutput[MAXLEN];
-    char decryptedXor[MAXLEN];
+    char hexOutput[MAXLEN * 2 + 1];   // hex needs 2 characters per letter
+    char decryptedXor[MAXLEN * 2];
     char filename[100];
     bool fromFile = false;
     int pendingCipher = 0;
@@ -66,8 +66,7 @@ int main()
                 getMessage(message, fromFile);
 
                 cout << "Enter shift number: ";
-                cin >> shift;
-                cin.ignore();
+                shift = readInt();
 
                 askMode(mode);
 
@@ -94,15 +93,13 @@ int main()
                     cin.getline(keyword, MAXLEN);
                 }
 
-                cout << "Enter number of rounds (minimum 1): ";
-                cin >> rounds;
-                cin.ignore();
+                cout << "Enter number of rounds (1-100): ";
+                rounds = readInt();
 
-                while (rounds < 1)
+                while (rounds < 1 || rounds > 100)
                 {
-                    cout << "Rounds must be at least 1. Enter again: ";
-                    cin >> rounds;
-                    cin.ignore();
+                    cout << "Rounds must be between 1 and 100. Enter again: ";
+                    rounds = readInt();
                 }
 
                 askMode(mode);
@@ -149,20 +146,29 @@ int main()
             {
                 getMessage(message, fromFile);
 
-                cout << "Enter number of rails (minimum 2): ";
-                cin >> rails;
-                cin.ignore();
-
-                while (rails < 2)
+                // Most rails allowed: message length - 1, but never more than 100
+                int maxRails = strlen(message) - 1;
+                if (maxRails > 100)
                 {
-                    cout << "Rails must be 2 or greater. Enter again: ";
-                    cin >> rails;
-                    cin.ignore();
+                    maxRails = 100;
+                }
+
+                if (maxRails < 2)
+                {
+                    cout << "Message is too short for Rail Fence (it needs at least 3 characters)." << endl;
+                    break;
+                }
+
+                cout << "Enter number of rails (2-" << maxRails << "): ";
+                rails = readInt();
+
+                while (rails < 2 || rails > maxRails)
+                {
+                    cout << "Rails must be between 2 and " << maxRails << ". Enter again: ";
+                    rails = readInt();
                 }
 
                 askMode(mode);
-
-                strcpy(output, message);
 
                 if (mode == 1)
                 {
@@ -213,7 +219,7 @@ int main()
                     else
                     {
                         cout << "Enter hex text to decrypt: ";
-                        cin.getline(hexOutput, MAXLEN);
+                        cin.getline(hexOutput, MAXLEN * 2);
                     }
 
                     xorDecrypt(hexOutput, key, decryptedXor);
@@ -282,11 +288,17 @@ int main()
                 cout << "Enter file name to save to: ";
                 cin.getline(filename, 100);
 
-                cout << "Enter message to save: ";
-                cin.getline(message, MAXLEN);
+                if (okToWrite(filename))
+                {
+                    cout << "Enter message to save: ";
+                    cin.getline(message, MAXLEN);
 
-                saveTextFile(filename, message);
-                cout << "Message saved to " << filename << endl;
+                    saveTextFile(filename, message);
+                }
+                else
+                {
+                    cout << "Save cancelled." << endl;
+                }
                 break;
             }
 
@@ -312,3 +324,4 @@ int main()
 
     return 0;
 }
+
