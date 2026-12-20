@@ -24,7 +24,7 @@ make
 
 | Option | What it does |
 | :--- | :--- |
-| **1–5** | Caesar, Vigenere, Playfair, Rail Fence, XOR. Type a message (or press Enter to load `message.txt`), enter the key, choose Encrypt or Decrypt. |
+| **1–5** | Caesar, Vigenere, Playfair, Rail Fence, XOR. Type a message, enter the key, choose Encrypt or Decrypt. |
 | **6** | Crack a Caesar-encrypted message using letter frequencies. |
 | **7** | Load a message from a file (name or path), then choose a cipher to use on it. |
 | **8** | Save a typed message to a file. |
